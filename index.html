@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#005B96" />
+  <title>Shipment Weight Splitter - Oman Sats</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Weight Splitter" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root{--primary:#005B96;--primaryDk:#004070;--accent:#009688;--success:#1E8449;--warn:#E67E22;--danger:#C0392B;--manual:#7D3C98;--bg:#ECF0F1;--surface:#fff;--surface2:#EBF5FB;--border:#BDC3C7;--text:#1C2833;--muted:#7F8C8D}
+    *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:var(--primary);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 2px 8px #0002}
+    header h1{margin:0;font-size:20px}.brand{opacity:.8;font-size:13px}.wrap{max-width:1100px;margin:0 auto;padding:14px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px #00000010}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}.field.small{max-width:160px}label{font-weight:700;color:var(--primary);font-size:13px}input[type=text],input[type=number]{border:1px solid var(--border);border-radius:10px;padding:11px;font-size:15px;background:white;color:var(--text)}input:focus{outline:2px solid #005b9630;border-color:var(--primary)}button{border:0;border-radius:10px;padding:11px 14px;background:var(--primary);color:white;font-weight:700;cursor:pointer;font-size:14px}button:hover{background:var(--primaryDk)}button.secondary{background:var(--accent)}button.warn{background:var(--warn)}button.danger{background:var(--danger)}button.ghost{background:#dfe8ee;color:var(--primary)}button:disabled{opacity:.5;cursor:not-allowed}.check{display:flex;gap:8px;align-items:center;padding:11px 4px;color:var(--primary);font-weight:700}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tab{background:var(--surface2);color:var(--muted);padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:700;border:1px solid var(--border)}.tab.active{background:var(--primary);color:white}.shipment-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:700;color:var(--primary)}
+    table{width:100%;border-collapse:separate;border-spacing:0;margin-top:10px;overflow:hidden;border-radius:12px;border:1px solid var(--border)}th{background:var(--primary);color:white;text-align:center;padding:10px;font-size:13px}td{background:white;border-top:1px solid var(--border);padding:8px;text-align:center;vertical-align:top}td.source{text-align:right;font-size:13px;color:var(--muted);white-space:pre-line}.remaining{border-radius:10px;padding:10px;font-weight:700;margin-top:10px;background:var(--surface2);color:var(--primary)}.remaining.good{background:#D5F5E3;color:var(--success)}.remaining.bad{background:#FADBD8;color:var(--danger)}.remaining.warn{background:#FEF9E7;color:var(--warn)}.footer{color:var(--muted);font-size:12px;text-align:center;margin:20px 0}.empty{text-align:center;color:var(--muted);padding:36px}.install{display:none;margin-inline-start:auto}.ltr{direction:ltr;unicode-bidi:embed}.manual{color:var(--manual);font-weight:700}.batch0{background:#EBF5FB}.batch1{background:#E8F8F5}.batch2{background:#FEF9E7}.batch3{background:#FDEDEC}.batch4{background:#F4ECF7}@media(max-width:700px){header{align-items:flex-start;flex-direction:column}.field,.field.small{min-width:100%;max-width:none}button{width:100%}.shipment-head{display:block}.stats{margin-top:8px}table{font-size:13px}th,td{padding:7px 5px}}
+  </style>
+</head>
+<body>
+<header><h1>✈ Shipment Weight Splitter</h1><span class="brand">Oman Sats</span><button id="installBtn" class="secondary install">تثبيت التطبيق</button></header>
+<main class="wrap">
+  <section class="card">
+    <div class="row">
+      <div class="field"><label>رقم AWB</label><input id="awb" type="text" placeholder="AWB Number" /></div>
+      <div class="field small"><label>إجمالي القطع</label><input id="qty" type="number" min="1" placeholder="Total Qty" /></div>
+      <div class="field small"><label>إجمالي الوزن kg</label><input id="wt" type="number" min="0" step="0.001" placeholder="Total Wt" /></div>
+      <label class="check"><input id="multi" type="checkbox" /> دفعات متعددة</label>
+      <button id="addAwb">إضافة / تحديث AWB</button>
+    </div>
+  </section>
+  <div id="tabs" class="tabs"></div>
+  <section id="appArea" class="card"><div class="empty">أضف AWB للبدء.</div></section>
+  <div class="footer">Weight Splitter — Designed by KHALID ALRUQADI · 8715</div>
+</main>
+<script>
+const C={batch:['#EBF5FB','#E8F8F5','#FEF9E7','#FDEDEC','#F4ECF7']};
+let shipments=JSON.parse(localStorage.getItem('sws_shipments')||'{}');let current=localStorage.getItem('sws_current')||Object.keys(shipments)[0]||'';let deferredPrompt=null;
+const $=id=>document.getElementById(id);const money=n=>{let s=(Math.round((Number(n)||0)*10)/10).toFixed(1);return s.replace(/\.0$/,'')};const save=()=>{localStorage.setItem('sws_shipments',JSON.stringify(shipments));localStorage.setItem('sws_current',current||'')};
+function validateNum(v,int=false){let n=Number(v);return Number.isFinite(n)&&n>0&&(int?Number.isInteger(n):true)}
+function addShipment(){let awb=$('awb').value.trim(),qty=Number($('qty').value),wt=Number($('wt').value),hasBatches=$('multi').checked;if(!awb)return alert('أدخل رقم AWB.');if(!validateNum(qty,true))return alert('إجمالي القطع يجب أن يكون رقمًا صحيحًا أكبر من صفر.');if(!validateNum(wt,false))return alert('إجمالي الوزن يجب أن يكون أكبر من صفر.');let old=shipments[awb];if(!old||old.hasBatches!==hasBatches){shipments[awb]={awb,totalQty:qty,totalWeight:wt,hasBatches,batches:hasBatches?[{id:0,qty,weight:wt}]:[],nextBatchId:hasBatches?1:0,parts:[{qty,manual:null}]};}else{old.totalQty=qty;old.totalWeight=wt;if(old.parts.length===1)old.parts[0].qty=qty;if(old.hasBatches&&old.batches.length===1&&old.batches[0].id===0){old.batches[0].qty=qty;old.batches[0].weight=wt;}}current=awb;$('awb').value='';$('qty').value='';$('wt').value='';save();render();}
+function active(){return shipments[current]}
+function calc(s){let totalIn=s.parts.reduce((a,p)=>a+(Number(p.qty)||0),0);let manual=s.parts.reduce((a,p)=>a+(p.manual?Number(p.manual):0),0);let auto=s.parts.filter(p=>!p.manual);let weights=[];if(totalIn<s.totalQty){let wpp=s.totalWeight/s.totalQty;s.parts.forEach(p=>weights.push(p.manual?Number(p.manual):(Number(p.qty)||0)*wpp));}else{let autoQty=auto.reduce((a,p)=>a+(Number(p.qty)||0),0),rem=Math.max(.001,s.totalWeight-manual);s.parts.forEach(p=>weights.push(p.manual?Number(p.manual):(autoQty>0?(Number(p.qty)||0)*rem/autoQty:0)));}return{weights,totalIn,totalWeight:weights.reduce((a,b)=>a+b,0),remQty:s.totalQty-totalIn,remWt:s.totalWeight-weights.reduce((a,b)=>a+b,0)}}
+function sourceInfo(s,qty){if(!s.hasBatches||qty<=0)return'';let remaining=qty,lines=[];for(let b of s.batches){if(remaining<=0)break;let take=Math.min(remaining,b.qty);if(take>0){let wpp=b.qty>0?b.weight/b.qty:0;lines.push(`Batch-${b.id+1}: ${take}pcs / ${money(take*wpp)}kg`);remaining-=take;}}return lines.join('\n')||'—'}
+function renderTabs(){let tabs=$('tabs');tabs.innerHTML='';Object.keys(shipments).forEach(k=>{let d=document.createElement('button');d.className='tab'+(k===current?' active':'');d.textContent=k;d.onclick=()=>{current=k;save();render()};tabs.appendChild(d)})}
+function render(){renderTabs();let s=active(),area=$('appArea');if(!s){area.innerHTML='<div class="empty">أضف AWB للبدء.</div>';return}let r=calc(s);area.innerHTML=`<div class="shipment-head"><div><h2 class="ltr">${s.awb}</h2></div><div class="stats"><div class="stat">Qty: ${s.totalQty}</div><div class="stat">Wt: ${money(s.totalWeight)} kg</div></div></div>${s.hasBatches?batchHtml(s):''}${partsHtml(s,r)}${remainingHtml(r)}<div class="row" style="margin-top:12px"><button class="ghost" onclick="addPart()">+ إضافة جزء</button><button class="warn" onclick="resetWeights()">إعادة ضبط الأوزان</button><button class="danger" onclick="deleteShipment()">حذف AWB المحدد</button></div>`;}
+function batchHtml(s){return `<div class="card" style="box-shadow:none;margin-top:10px"><h3>إدارة الدفعات</h3><div class="row"><div class="field small"><label>Batch Qty</label><input id="bq" type="number" min="1"></div><div class="field small"><label>Batch Wt</label><input id="bw" type="number" min="0" step="0.001"></div><button onclick="addBatch()">+ Add Batch</button></div><table><thead><tr><th>#</th><th>Qty</th><th>Weight kg</th><th>حذف</th></tr></thead><tbody>${s.batches.map((b,i)=>`<tr><td>${b.id+1}</td><td>${b.qty}</td><td>${money(b.weight)}</td><td><button class="danger" onclick="deleteBatch(${i})">حذف</button></td></tr>`).join('')}</tbody></table></div>`}
+function partsHtml(s,r){return `<h3>إدارة الأجزاء</h3><table><thead><tr><th>Pieces</th><th>Weight kg</th>${s.hasBatches?'<th>Source</th>':''}<th>تعديل الوزن</th><th>حذف</th></tr></thead><tbody>${s.parts.map((p,i)=>`<tr><td><input type="number" min="0" value="${p.qty}" onchange="setPartQty(${i},this.value)"></td><td class="${p.manual?'manual':''}">${money(r.weights[i])}</td>${s.hasBatches?`<td class="source batch${i%5}">${sourceInfo(s,Number(p.qty)||0)}</td>`:''}<td><input type="number" min="0" step="0.001" placeholder="وزن يدوي" value="${p.manual??''}" onchange="setManual(${i},this.value)"></td><td><button class="danger" onclick="deletePart(${i})">حذف</button></td></tr>`).join('')}</tbody></table>`}
+function remainingHtml(r){let cls='remaining',txt;if(r.remQty===0&&Math.abs(r.remWt)<=.005){cls+=' good';txt='✔ تم التوزيع بشكل صحيح'}else if(r.remQty<0||r.remWt<-.005){cls+=' bad';txt=`⛔ تجاوز: ${Math.abs(r.remQty<0?r.remQty:0)} pcs | ${money(Math.abs(r.remWt<0?r.remWt:0))} kg`}else if(r.remQty===0&&Math.abs(r.remWt)>=1){cls+=' warn';txt=`⚠ فرق في الوزن: ${money(Math.abs(r.remWt))} kg`}else{txt=`◷ المتبقي: ${r.remQty} pcs | ${money(r.remWt)} kg`}return `<div class="${cls}">${txt}</div>`}
+function setPartQty(i,v){let s=active(),n=Number(v)||0;if(s.parts.reduce((a,p,idx)=>a+(idx===i?n:(Number(p.qty)||0)),0)>s.totalQty)return alert('تم تجاوز عدد القطع.');s.parts[i].qty=n;save();render()}function setManual(i,v){let s=active(),n=Number(v);s.parts[i].manual=(v===''||!Number.isFinite(n)||n<=0)?null:n;save();render()}function addPart(){let s=active();s.parts.push({qty:0,manual:null});save();render()}function deletePart(i){let s=active();s.parts.splice(i,1);save();render()}function resetWeights(){active().parts.forEach(p=>p.manual=null);save();render()}function deleteShipment(){if(confirm('حذف الشحنة المحددة؟')){delete shipments[current];current=Object.keys(shipments)[0]||'';save();render()}}
+function addBatch(){let s=active(),q=Number($('bq').value),w=Number($('bw').value);if(!validateNum(q,true))return alert('Batch Qty يجب أن يكون رقمًا صحيحًا.');if(!validateNum(w,false))return alert('Batch Wt يجب أن يكون أكبر من صفر.');s.batches.push({id:s.nextBatchId++,qty:q,weight:w});s.totalQty+=q;s.totalWeight+=w;save();render()}function deleteBatch(i){let s=active(),b=s.batches[i];s.totalQty=Math.max(0,s.totalQty-b.qty);s.totalWeight=Math.max(0,s.totalWeight-b.weight);s.batches.splice(i,1);s.parts.forEach(p=>{if(p.qty>s.totalQty)p.qty=s.totalQty;p.manual=null});save();render()}
+$('addAwb').onclick=addShipment;['awb','qty','wt'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')addShipment()}));
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBtn').style.display = 'inline-block';
+});
+$('installBtn').onclick = async () => {
+  if (!deferredPrompt) return alert('إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح واختر Install app / Add to Home Screen.');
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  $('installBtn').style.display = 'none';
+};
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  $('installBtn').style.display = 'none';
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(reg => console.log('PWA Service Worker registered:', reg.scope))
+      .catch(err => console.error('PWA Service Worker failed:', err));
+  });
+}
+render();
+</script>
+</body>
+</html>
